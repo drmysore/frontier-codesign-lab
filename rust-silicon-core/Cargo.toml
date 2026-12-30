@@ -1,0 +1,10 @@
+[package]
+name = "frontier-silicon-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency Rust low-precision quantization verifier (MXFP4/NVFP4/FP8/WHT), SystemVerilog/SVA linter with SARIF v2.1.0, and hash-chained AI coding agent ledger."
+
+[[bin]]
+name = "fcl-silicon"
+path = "src/main.rs"
