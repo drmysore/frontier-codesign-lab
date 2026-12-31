@@ -15,7 +15,33 @@ from frontier_sci.photonics_mzi import run_photonics_benchmark
 from frontier_sci.quant_microstructure import run_quant_benchmark
 from frontier_sci.quantum_verify import run_quantum_benchmark
 from frontier_sci.sciml_symplectic import run_sciml_benchmark
+from hetero_compute.disagg_hetero_fleet import run_hetero_fleet_benchmark
+from hetero_compute.moe_offload import run_moe_offload_benchmark
 from jepa_safety.sigreg_wm import run_all_jepa_benchmarks
+
+
+class TestHeteroCompute(unittest.TestCase):
+    def test_moe_tier_offload_skewed_vs_uniform(self) -> None:
+        res = run_moe_offload_benchmark()
+        skew = res["skewed_zipf_125"]
+        unif = res["uniform_routing_failure"]
+        # Under Zipfian skew, hot-pinning + lookahead prefetch beats reactive LRU substantially.
+        self.assertLess(
+            skew["hot_pinned_prefetch"]["avg_token_ms"],
+            skew["lru_reactive"]["avg_token_ms"],
+        )
+        self.assertGreater(
+            skew["hot_pinned_prefetch"]["hbm_hit_pct"],
+            unif["hot_pinned_prefetch"]["hbm_hit_pct"] + 25.0,
+        )
+
+    def test_hetero_fleet_savings_and_eth25g_failure(self) -> None:
+        res = run_hetero_fleet_benchmark()
+        self.assertTrue(res["relaxed_ttft_120ms"]["homogeneous_ib400g"]["feasible"])
+        self.assertTrue(res["tight_ttft_75ms"]["homogeneous_ib400g"]["feasible"])
+        self.assertTrue(res["tight_ttft_75ms"]["heterogeneous_ib400g"]["feasible"])
+        self.assertGreater(res["tight_ttft_75ms"]["hetero_cost_savings_pct"], 0.0)
+        self.assertFalse(res["heterogeneous_eth25g_failure"]["feasible"])
 
 
 class TestJEPASafety(unittest.TestCase):

@@ -18,6 +18,8 @@ from frontier_sci.photonics_mzi import run_photonics_benchmark
 from frontier_sci.quant_microstructure import run_quant_benchmark
 from frontier_sci.quantum_verify import run_quantum_benchmark
 from frontier_sci.sciml_symplectic import run_sciml_benchmark
+from hetero_compute.disagg_hetero_fleet import run_hetero_fleet_benchmark
+from hetero_compute.moe_offload import run_moe_offload_benchmark
 from jepa_safety.sigreg_wm import run_all_jepa_benchmarks
 
 
@@ -66,6 +68,44 @@ def write_svg_chart(results: dict, out_path: pathlib.Path) -> None:
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_hetero_svg(results: dict, out_path: pathlib.Path) -> None:
+    """Emit crisp SVG comparing HEFT DAG scheduling and 4-tier MoE offloading."""
+    hs = results["rust_silicon"]["hetero_sched"]
+    fast = hs["fast_fabric_nvlink_ualink_cxl3"]
+    slow = hs["slow_fabric_pcie3_eth_failure"]
+    moe = results["hetero_compute"]["moe_offload"]
+    skew = moe["skewed_zipf_125"]
+    unif = moe["uniform_routing_failure"]
+
+    max_ms = max(fast["round_robin"]["makespan_us"], slow["round_robin"]["makespan_us"])
+    bars = [
+        ("HEFT (NVLink/CXL3) us", fast["heft"]["makespan_us"], max_ms, "#0f766e"),
+        ("Single GPU B200 us", fast["single_gpu"]["makespan_us"], max_ms, "#475569"),
+        ("Round-Robin (PCIe3/Eth) us", slow["round_robin"]["makespan_us"], max_ms, "#b91c1c"),
+        ("HEFT (PCIe3/Eth fallback) us", slow["heft"]["makespan_us"], max_ms, "#0369a1"),
+        ("MoE Zipf HBM Hit — Pinned (%)", skew["hot_pinned_prefetch"]["hbm_hit_pct"], 100.0, "#0f766e"),
+        ("MoE Uniform HBM Hit — Pinned (%)", unif["hot_pinned_prefetch"]["hbm_hit_pct"], 100.0, "#b45309"),
+    ]
+    w, h = 760, 320
+    left, top, bar_h, gap, max_bw = 265, 58, 26, 14, 395
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Heterogeneous Computing Benchmarks">',
+        '<rect width="100%" height="100%" fill="#ffffff" rx="10" stroke="#e2e8f0"/>',
+        '<text x="28" y="34" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600" fill="#0f172a">Heterogeneous Computing — HEFT DAG &amp; 4-Tier MoE Offload</text>',
+    ]
+    for i, (label, val, vmax, color) in enumerate(bars):
+        y = top + i * (bar_h + gap)
+        bw = max(2.0, min(max_bw, (max(val, 0.0) / vmax) * max_bw))
+        lines.append(f'<text x="{left - 12}" y="{y + 17}" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#334155">{label}</text>')
+        lines.append(f'<rect x="{left}" y="{y}" width="{max_bw}" height="{bar_h}" fill="#f1f5f9" rx="4"/>')
+        lines.append(f'<rect x="{left}" y="{y}" width="{bw:.1f}" height="{bar_h}" fill="{color}" rx="4"/>')
+        lines.append(f'<text x="{left + bw + 8:.1f}" y="{y + 17}" font-family="ui-monospace, monospace" font-size="11.5" fill="#0f172a">{val:.1f}</text>')
+    lines.append('<text x="28" y="305" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#64748b">Simulated latency/bandwidth models executed deterministically in Rust 1.100 &amp; Python 3.12 stdlib (not GPU hardware measurements).</text>')
+    lines.append("</svg>\n")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main() -> None:
     rust_out = json.loads(run_cmd(["cargo", "run", "--release", "--quiet", "--", "bench"], ROOT / "rust-silicon-core"))
     # Lint our own SystemVerilog and SVA files with zero errors expected.
@@ -84,6 +124,10 @@ def main() -> None:
     results = {
         "rust_silicon": rust_out,
         "go_serving": go_out,
+        "hetero_compute": {
+            "moe_offload": run_moe_offload_benchmark(),
+            "disagg_fleet_analytical": run_hetero_fleet_benchmark(),
+        },
         "jepa_safety": run_all_jepa_benchmarks(),
         "frontier_sci": {
             "sciml": run_sciml_benchmark(),
@@ -98,7 +142,8 @@ def main() -> None:
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     write_svg_chart(results, ROOT / "docs" / "charts" / "frontier_overview.svg")
-    print(f"Wrote {out_json} and docs/charts/frontier_overview.svg")
+    write_hetero_svg(results, ROOT / "docs" / "charts" / "hetero_overview.svg")
+    print(f"Wrote {out_json}, frontier_overview.svg, and hetero_overview.svg")
 
 
 if __name__ == "__main__":

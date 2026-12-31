@@ -8,6 +8,12 @@ module nvfp4_dot32_sva (
     input logic               out_ready,
     input logic signed [13:0] acc_x4
 );
+    // Accepting a valid input produces out_valid on the next cycle.
+    a_handshake_valid: assert property (
+        @(posedge clk) disable iff (!rst_n)
+        (in_valid && in_ready) |=> out_valid
+    );
+
     // Output must remain stable under backpressure.
     a_bp_stable: assert property (
         @(posedge clk) disable iff (!rst_n)

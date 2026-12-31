@@ -1,0 +1,43 @@
+{
+  "snapshot_date": "2026-12-30",
+  "papers": [
+    {"name": "HEFT/CPOP", "year": 2002, "venue": "IEEE TPDS", "url": "https://disco.ethz.ch/courses/fs14/seminar/paper/Jochen/4.pdf", "topic": "DAG scheduling"},
+    {"name": "FlexGen", "year": 2023, "venue": "ICML 2023", "arxiv": "2303.06865", "url": "https://arxiv.org/abs/2303.06865", "topic": "GPU/CPU/disk offload"},
+    {"name": "DistServe", "year": 2024, "venue": "OSDI 2024", "arxiv": "2401.09670", "url": "https://arxiv.org/abs/2401.09670", "topic": "Disaggregated P/D"},
+    {"name": "Splitwise", "year": 2024, "venue": "ISCA 2024", "arxiv": "2311.18677", "url": "https://arxiv.org/abs/2311.18677", "topic": "Heterogeneous P/D pools"},
+    {"name": "PowerInfer", "year": 2024, "venue": "SOSP 2024", "arxiv": "2312.12456", "url": "https://arxiv.org/abs/2312.12456", "topic": "Hybrid CPU/GPU sparse"},
+    {"name": "PowerInfer-2", "year": 2024, "venue": "arXiv", "arxiv": "2406.06282", "url": "https://arxiv.org/html/2406.06282v3", "topic": "Smartphone NPU/CPU"},
+    {"name": "Mooncake", "year": 2025, "venue": "FAST 2025", "arxiv": "2407.00079", "url": "https://arxiv.org/abs/2407.00079", "topic": "KVCache-centric P/D"},
+    {"name": "Helix", "year": 2025, "venue": "ASPLOS 2025", "arxiv": "2406.01566", "url": "https://arxiv.org/abs/2406.01566", "topic": "Hetero GPUs max-flow"},
+    {"name": "KTransformers", "year": 2025, "venue": "SOSP 2025", "url": "https://madsys.cs.tsinghua.edu.cn/publication/ktransformers-unleashing-the-full-potential-of-cpu/gpu-hybrid-inference-for-moe-models/SOSP25-chen.pdf", "topic": "CPU/GPU hybrid MoE"},
+    {"name": "Beluga", "year": 2025, "venue": "arXiv", "arxiv": "2511.20172", "url": "https://arxiv.org/abs/2511.20172", "topic": "CXL KVCache pooling"},
+    {"name": "HipKittens", "year": 2025, "venue": "arXiv", "arxiv": "2511.08083", "url": "https://arxiv.org/abs/2511.08083", "topic": "AMD CDNA3/4 kernels"},
+    {"name": "ParallelKittens", "year": 2025, "venue": "arXiv", "arxiv": "2511.13940", "url": "https://arxiv.org/abs/2511.13940", "topic": "Multi-GPU overlapped kernels"},
+    {"name": "CXL-SpecKV", "year": 2026, "venue": "FPGA 2026 (Nom.)", "arxiv": "2512.11920", "url": "https://arxiv.org/html/2512.11920v1", "topic": "CXL+FPGA speculative KV"},
+    {"name": "Unified Tile Primitive", "year": 2026, "venue": "arXiv", "arxiv": "2601.19092", "url": "https://arxiv.org/html/2601.19092v3", "topic": "Heterogeneous compiler"},
+    {"name": "CCCL", "year": 2026, "venue": "arXiv", "arxiv": "2602.22457", "url": "https://arxiv.org/html/2602.22457v1", "topic": "CXL GPU collectives"},
+    {"name": "fabric-lib", "year": 2026, "venue": "MLSys 2026", "url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/dea9b4b6f55ae611c54065d6fc750755-Paper-Conference.pdf", "topic": "RDMA/EFA P2P"},
+    {"name": "PipeLink", "year": 2026, "venue": "arXiv", "arxiv": "2610.37200", "url": "https://arxiv.org/html/2610.37200v1", "topic": "Composable megakernels"},
+    {"name": "KTransformers-FineTune", "year": 2026, "venue": "arXiv", "arxiv": "2612.13730", "url": "https://arxiv.org/html/2612.13730", "topic": "CPU/GPU MoE co-compute"}
+  ],
+  "repositories": [
+    {"repo": "exo-explore/exo", "stars": 49017, "language": "Python", "category": "Heterogeneous Edge"},
+    {"repo": "kvcache-ai/ktransformers", "stars": 19832, "language": "Python", "category": "Hybrid CPU/GPU MoE"},
+    {"repo": "Tiiny-AI/PowerInfer", "stars": 9933, "language": "C++", "category": "Hybrid CPU/GPU"},
+    {"repo": "FMInference/FlexLLMGen", "stars": 9325, "language": "Python", "category": "Multi-Tier Offload"},
+    {"repo": "tile-ai/tilelang", "stars": 9202, "language": "Python", "category": "Hetero Kernel DSL"},
+    {"repo": "ai-dynamo/dynamo", "stars": 8804, "language": "Rust", "category": "Disaggregated Serving"},
+    {"repo": "kvcache-ai/Mooncake", "stars": 7399, "language": "C++", "category": "Disaggregated KV"},
+    {"repo": "llm-d/llm-d", "stars": 5574, "language": "Python", "category": "K8s Hetero Serving"},
+    {"repo": "iree-org/iree", "stars": 4073, "language": "C++", "category": "Hetero Compiler"},
+    {"repo": "HazyResearch/ThunderKittens", "stars": 3847, "language": "Cuda", "category": "GPU Kernels"},
+    {"repo": "uccl-project/uccl", "stars": 1730, "language": "C++", "category": "Multi-Vendor Comm"},
+    {"repo": "ai-dynamo/nixl", "stars": 1440, "language": "C++", "category": "Hetero Xfer Lib"},
+    {"repo": "microsoft/mscclpp", "stars": 589, "language": "C++", "category": "GPU-Driven Comm"},
+    {"repo": "HazyResearch/HipKittens", "stars": 496, "language": "C++", "category": "AMD GPU Kernels"},
+    {"repo": "ROCm/iris", "stars": 210, "language": "Python", "category": "AMD Multi-GPU"},
+    {"repo": "OpenCPIL/prima.cpp", "stars": 156, "language": "C++", "category": "Consumer Hetero"},
+    {"repo": "Thesys-lab/Helix-ASPLOS25", "stars": 102, "language": "Linear Programming", "category": "Hetero Cluster"},
+    {"repo": "FastLM/CXL-SpecKV", "stars": 49, "language": "C++", "category": "CXL + FPGA"}
+  ]
+}

@@ -57,20 +57,38 @@ Every number below is produced directly by [`scripts/run_all.py`](scripts/run_al
 
 ---
 
+### 5. Heterogeneous Computing Lab (`hetero_sched.rs`, `python/hetero_compute/`) & Radar
+![Heterogeneous computing highlights](docs/charts/hetero_overview.svg)
+
+Curated bibliography of **18 verified papers** (2002–2026) and **18 live-API-verified GitHub repositories** (stars & languages snapshot Dec 30, 2026): **[`docs/HETEROGENEOUS_RADAR.md`](docs/HETEROGENEOUS_RADAR.md)** · **[`data/hetero_papers_repos.json`](data/hetero_papers_repos.json)**.
+
+- **Rust HEFT DAG Scheduler (`rust-silicon-core/src/hetero_sched.rs`):** 8-node LLM+MoE+RAG+Verifier DAG on `[GPU-B200, GPU-MI300X, NPU-Systolic, CPU-DDR5-AMX]`:
+  - Fast NVLink/UALink/CXL3 fabric: `single_gpu_b200` `1,605.00 µs` · `round_robin` `1,741.16 µs` · **`heft` `801.31 µs` (`2.00×` speedup vs 1 GPU, `2.17×` vs RR)**.
+  - **Honest failure mode — high-CCR PCIe3/Ethernet fabric:** `round_robin` `5,320.00 µs` · `est_no_comm` `3,952.00 µs` · `heft` `2,202.00 µs` — beats RR/EST, **yet still `1.37×` slower than `single_gpu_b200` (`1,605.00 µs`)** due to classic greedy HEFT placing node 0 (`tokenize_embed_lookup`) on CPU before pricing its 8 MB outgoing fan-out.
+- **4-Tier MoE Offload Simulator (`python/hetero_compute/moe_offload.py` — HBM / DDR5 / CXL 3.0 / NVMe Gen5, analytical BW model over sampled traces):**
+  - Skewed Zipfian routing (`s=1.25`): `lru_reactive` `5.489 ms/tok` (`4.84%` HBM hit) → `hot_pinned_static` `2.890 ms/tok` (`69.32%`) → **`hot_pinned_prefetch` `2.416 ms/tok` (`2.27×` faster)**.
+  - **Uniform flat-entropy routing failure (`s=0.0`):** HBM hit collapses **`69.32% → 19.84%`** and latency rises to **`5.813 ms/tok` (`2.41×` slower)**.
+- **Analytical Heterogeneous P/D Fleet Solver (`python/hetero_compute/disagg_hetero_fleet.py`, 32B-FP8, VRAM-checked, 20 RPS, TPOT ≤ 40 ms):**
+  - Tight `75 ms` TTFT SLA (`IB 400G`): homogeneous `2× B200 + 4× B200` (`$31.20/hr`, `$0.1881/1M tok`) vs **heterogeneous `2× B200 Prefill + 5× MI300X Decode` (`$25.15/hr`, `$0.1516/1M tok`, `-19.4%` cost)**.
+  - **Relaxed `120 ms` TTFT boundary:** Pareto-dominant `3× MI300X + 5× MI300X` ties heterogeneous (`$0.1423/1M tok`, `0.0%` extra gain).
+  - **Slow `25G` Ethernet failure:** infeasible (`105.21 ms` KV transfer alone blows the `120 ms` TTFT SLA).
+
+---
+
 ## Reproducing Locally
 
 ```bash
-# 1. Rust tests (11/11) + SV/SVA lint
+# 1. Rust tests (13/13) + SV/SVA lint
 cd rust-silicon-core && cargo test --release
 cargo run --release -- sv-check ../rtl/nvfp4_dot32_pe.sv ../sva/nvfp4_dot32_sva.sv
 
 # 2. Go race-detector tests (4/4)
 cd ../go-serving-router && go test -race -v ./...
 
-# 3. Python stdlib tests (6/6)
+# 3. Python stdlib tests (8/8)
 cd .. && python3 -m unittest discover -s python/tests -v
 
-# 4. Full benchmark suite + SARIF report + SVG chart
+# 4. Full benchmark suite + SARIF report + SVG charts
 python3 scripts/run_all.py
 ```
 
@@ -78,16 +96,19 @@ python3 scripts/run_all.py
 
 ```text
 frontier-codesign-lab/
-├── rust-silicon-core/   # Zero-dep Rust: SHA-256/HMAC, MXFP4/NVFP4/WHT, SV/SARIF linter, agent ledger
-├── rtl/                 # Synthesizable 32-lane E2M1 dot-product PE (exact 14-bit accumulator)
-├── sva/                 # Bindable SVA formal assertions (backpressure, range, reset)
-├── go-serving-router/   # Zero-dep Go 1.24: tiered Radix KV cache, P/D router, speculative sampler
-├── python/jepa_safety/  # Pure-stdlib SIGReg, Jacobi e-rank, counterfactual reuse, CBF CEM-MPC
-├── python/frontier_sci/ # Pure-stdlib SciML, Quantum, Photonics, Bio-Neuro, Quant microstructure
-├── python/tests/        # Unit tests asserting wins and failure-mode boundaries
-├── scripts/run_all.py   # End-to-end runner emitting benchmarks/results.json + SVG chart
-├── benchmarks/          # Verified JSON output & SARIF v2.1.0 lint report
-└── docs/charts/         # Generated SVG summary chart
+├── rust-silicon-core/       # Zero-dep Rust: SHA-256/HMAC, MXFP4/NVFP4/WHT, SV/SARIF linter, agent ledger, HEFT scheduler
+├── rtl/                     # Synthesizable 32-lane E2M1 dot-product PE (exact 14-bit accumulator)
+├── sva/                     # Bindable SVA formal assertions (handshake, backpressure, range, reset)
+├── go-serving-router/       # Zero-dep Go 1.24: tiered Radix KV cache, P/D router, speculative sampler
+├── python/hetero_compute/   # Pure-stdlib 4-tier MoE offload (HBM/DDR5/CXL3/NVMe) & P/D fleet optimizer
+├── python/jepa_safety/      # Pure-stdlib SIGReg, Jacobi e-rank, counterfactual reuse, CBF CEM-MPC
+├── python/frontier_sci/     # Pure-stdlib SciML, Quantum, Photonics, Bio-Neuro, Quant microstructure
+├── python/tests/            # Unit tests asserting wins and failure-mode boundaries
+├── docs/HETEROGENEOUS_RADAR.md  # Verified bibliography (18 papers, 18 GitHub repos)
+├── data/hetero_papers_repos.json # Machine-readable radar snapshot
+├── scripts/run_all.py       # End-to-end runner emitting benchmarks/results.json + SVG charts
+├── benchmarks/              # Verified JSON output & SARIF v2.1.0 lint report
+└── docs/charts/             # Generated SVG summary charts
 ```
 
 ## License

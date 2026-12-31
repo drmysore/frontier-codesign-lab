@@ -1,4 +1,5 @@
 pub mod agent_ledger;
+pub mod hetero_sched;
 pub mod quant;
 pub mod rtl_check;
 pub mod sha256;
@@ -6,6 +7,13 @@ pub mod sha256;
 use std::env;
 use std::fs;
 use std::process;
+
+fn fmt_sched(s: &hetero_sched::ScheduleResult) -> String {
+    format!(
+        r#"{{"policy":"{}","makespan_us":{:.2},"devices_used":{},"comm_overhead_us":{:.2}}}"#,
+        s.policy, s.makespan_us, s.devices_used, s.comm_overhead_us
+    )
+}
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -15,6 +23,7 @@ fn main() {
         "bench" => {
             let q = quant::run_quant_benchmarks();
             let a = agent_ledger::run_agent_security_probes();
+            let h = hetero_sched::run_hetero_sched_bench();
             let out = format!(
                 r#"{{
   "quant": {{
@@ -39,6 +48,20 @@ fn main() {
     "tamper_detected_at_block": {},
     "egress_blocked": {},
     "traversal_blocked": {}
+  }},
+  "hetero_sched": {{
+    "fast_fabric_nvlink_ualink_cxl3": {{
+      "single_gpu": {},
+      "round_robin": {},
+      "est_no_comm": {},
+      "heft": {}
+    }},
+    "slow_fabric_pcie3_eth_failure": {{
+      "single_gpu": {},
+      "round_robin": {},
+      "est_no_comm": {},
+      "heft": {}
+    }}
   }}
 }}"#,
                 q.gaussian_mxfp4_sqnr_db,
@@ -61,7 +84,15 @@ fn main() {
                     .map(|i| i.to_string())
                     .unwrap_or_else(|| "null".to_string()),
                 a.egress_blocked,
-                a.traversal_blocked
+                a.traversal_blocked,
+                fmt_sched(&h.fast_fabric_single),
+                fmt_sched(&h.fast_fabric_rr),
+                fmt_sched(&h.fast_fabric_est_nocomm),
+                fmt_sched(&h.fast_fabric_heft),
+                fmt_sched(&h.slow_fabric_single),
+                fmt_sched(&h.slow_fabric_rr),
+                fmt_sched(&h.slow_fabric_est_nocomm),
+                fmt_sched(&h.slow_fabric_heft)
             );
             println!("{out}");
         }

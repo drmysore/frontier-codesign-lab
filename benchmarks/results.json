@@ -22,22 +22,76 @@
       "tamper_detected_at_block": 0,
       "egress_blocked": true,
       "traversal_blocked": true
+    },
+    "hetero_sched": {
+      "fast_fabric_nvlink_ualink_cxl3": {
+        "single_gpu": {
+          "policy": "single_gpu_b200",
+          "makespan_us": 1605.0,
+          "devices_used": 1,
+          "comm_overhead_us": 0.0
+        },
+        "round_robin": {
+          "policy": "round_robin",
+          "makespan_us": 1741.16,
+          "devices_used": 4,
+          "comm_overhead_us": 122.33
+        },
+        "est_no_comm": {
+          "policy": "est_no_comm",
+          "makespan_us": 801.31,
+          "devices_used": 4,
+          "comm_overhead_us": 118.94
+        },
+        "heft": {
+          "policy": "heft",
+          "makespan_us": 801.31,
+          "devices_used": 4,
+          "comm_overhead_us": 118.94
+        }
+      },
+      "slow_fabric_pcie3_eth_failure": {
+        "single_gpu": {
+          "policy": "single_gpu_b200",
+          "makespan_us": 1605.0,
+          "devices_used": 1,
+          "comm_overhead_us": 0.0
+        },
+        "round_robin": {
+          "policy": "round_robin",
+          "makespan_us": 5320.0,
+          "devices_used": 4,
+          "comm_overhead_us": 6385.0
+        },
+        "est_no_comm": {
+          "policy": "est_no_comm",
+          "makespan_us": 3952.0,
+          "devices_used": 4,
+          "comm_overhead_us": 4820.0
+        },
+        "heft": {
+          "policy": "heft",
+          "makespan_us": 2202.0,
+          "devices_used": 3,
+          "comm_overhead_us": 1855.0
+        }
+      }
     }
   },
   "go_serving": {
     "http_round_robin_measured": {
       "policy": "round_robin",
       "requests": 400,
-      "throughput_rps": 11069.229451566724,
+      "throughput_rps": 11077.111149228682,
       "prefix_hit_pct": 19.2,
-      "duration_ms": 36.136
+      "duration_ms": 36.11
     },
     "http_kv_aware_measured": {
       "policy": "kv_aware",
       "requests": 400,
-      "throughput_rps": 16330.354581397285,
+      "throughput_rps": 14332.176129545673,
       "prefix_hit_pct": 79.2,
-      "duration_ms": 24.494
+      "duration_ms": 27.909
     },
     "speculative_measured": {
       "samples": 200000,
@@ -83,6 +137,129 @@
     ],
     "kv_compression_fp8_vs_fp16": 2,
     "kv_compression_nvfp4_vs_fp16": 3.5555555555555554
+  },
+  "hetero_compute": {
+    "moe_offload": {
+      "skewed_zipf_125": {
+        "lru_reactive": {
+          "policy": "lru_reactive",
+          "zipf_skew": 1.25,
+          "hbm_hit_pct": 4.84,
+          "dram_hit_pct": 9.53,
+          "cxl_hit_pct": 75.21,
+          "nvme_hit_pct": 10.42,
+          "avg_token_ms": 5.489
+        },
+        "hot_pinned_static": {
+          "policy": "hot_pinned_static",
+          "zipf_skew": 1.25,
+          "hbm_hit_pct": 69.32,
+          "dram_hit_pct": 21.09,
+          "cxl_hit_pct": 6.04,
+          "nvme_hit_pct": 3.54,
+          "avg_token_ms": 2.89
+        },
+        "hot_pinned_prefetch": {
+          "policy": "hot_pinned_prefetch",
+          "zipf_skew": 1.25,
+          "hbm_hit_pct": 69.32,
+          "dram_hit_pct": 21.09,
+          "cxl_hit_pct": 6.04,
+          "nvme_hit_pct": 3.54,
+          "avg_token_ms": 2.416
+        }
+      },
+      "uniform_routing_failure": {
+        "lru_reactive": {
+          "policy": "lru_reactive",
+          "zipf_skew": 0.0,
+          "hbm_hit_pct": 17.24,
+          "dram_hit_pct": 36.25,
+          "cxl_hit_pct": 26.56,
+          "nvme_hit_pct": 19.95,
+          "avg_token_ms": 7.247
+        },
+        "hot_pinned_static": {
+          "policy": "hot_pinned_static",
+          "zipf_skew": 0.0,
+          "hbm_hit_pct": 19.84,
+          "dram_hit_pct": 38.54,
+          "cxl_hit_pct": 23.18,
+          "nvme_hit_pct": 18.44,
+          "avg_token_ms": 6.963
+        },
+        "hot_pinned_prefetch": {
+          "policy": "hot_pinned_prefetch",
+          "zipf_skew": 0.0,
+          "hbm_hit_pct": 19.84,
+          "dram_hit_pct": 38.54,
+          "cxl_hit_pct": 23.18,
+          "nvme_hit_pct": 18.44,
+          "avg_token_ms": 5.813
+        }
+      }
+    },
+    "disagg_fleet_analytical": {
+      "model_class": "32B-FP8-analytical",
+      "target_rps": 20.0,
+      "tpot_sla_ms": 40.0,
+      "relaxed_ttft_120ms": {
+        "homogeneous_ib400g": {
+          "fabric": "ib_400g_rdma",
+          "prefill_pool": "3x MI300X",
+          "decode_pool": "5x MI300X",
+          "ttft_ms": 97.74,
+          "kv_xfer_ms": 6.6,
+          "tpot_ms": 12.84,
+          "usd_per_hr": 23.6,
+          "usd_per_1m_goodput_tok": 0.1423,
+          "feasible": true
+        },
+        "heterogeneous_ib400g": {
+          "fabric": "ib_400g_rdma",
+          "prefill_pool": "3x MI300X",
+          "decode_pool": "5x MI300X",
+          "ttft_ms": 97.74,
+          "kv_xfer_ms": 6.6,
+          "tpot_ms": 12.84,
+          "usd_per_hr": 23.6,
+          "usd_per_1m_goodput_tok": 0.1423,
+          "feasible": true
+        },
+        "hetero_cost_savings_pct": 0.0
+      },
+      "tight_ttft_75ms": {
+        "homogeneous_ib400g": {
+          "fabric": "ib_400g_rdma",
+          "prefill_pool": "2x B200",
+          "decode_pool": "4x B200",
+          "ttft_ms": 59.56,
+          "kv_xfer_ms": 6.6,
+          "tpot_ms": 8.51,
+          "usd_per_hr": 31.2,
+          "usd_per_1m_goodput_tok": 0.1881,
+          "feasible": true
+        },
+        "heterogeneous_ib400g": {
+          "fabric": "ib_400g_rdma",
+          "prefill_pool": "2x B200",
+          "decode_pool": "5x MI300X",
+          "ttft_ms": 59.56,
+          "kv_xfer_ms": 6.6,
+          "tpot_ms": 12.84,
+          "usd_per_hr": 25.15,
+          "usd_per_1m_goodput_tok": 0.1516,
+          "feasible": true
+        },
+        "hetero_cost_savings_pct": 19.4
+      },
+      "heterogeneous_eth25g_failure": {
+        "fabric": "eth_25g_failure",
+        "feasible": false,
+        "kv_xfer_ms": 105.21,
+        "reason": "KV transfer (105.2 ms) + prefill exceeds TTFT SLA (120 ms)"
+      }
+    }
   },
   "jepa_safety": {
     "sigreg_collapse": {
